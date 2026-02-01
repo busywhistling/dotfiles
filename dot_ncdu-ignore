@@ -1,0 +1,11 @@
+node_modules
+.venv
+.turbo/cache
+.next/cache
+
+.npm/_cacache
+
+$HOME/Library
+$HOME/Applications
+$HOME/.bun
+$HOME/.local/share/containers
