@@ -38,4 +38,10 @@ Pictures
 .config/op
 .config/opencode/node_modules
 
-# {{ end }}
+{{ if ne .chezmoi.hostname "macbook" }}
+.config/1Password
+.config/karabiner
+.config/op
+.config/sketchybar
+.config/mbsyncrc
+{{ end }}
