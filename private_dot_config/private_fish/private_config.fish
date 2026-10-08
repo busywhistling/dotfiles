@@ -41,4 +41,6 @@ set -gx _ZO_EXCLUDE_DIRS "$HOME:$HOME/Documents/4_gitclones/*"
 zoxide init fish | source
 
 
-source $HOME/.config/op/plugins.sh
+if test (uname) = Darwin
+  source $HOME/.config/op/plugins.sh
+end
