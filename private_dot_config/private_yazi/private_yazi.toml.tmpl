@@ -5,10 +5,6 @@ show_hidden = true
 exclude = [
   ".DS_Store",          # exact filename
   "Thumbs.db",          # exact filename
-  "{{ .chezmoi.homeDir }}/Desktop",
-  "{{ .chezmoi.homeDir }}/Movies",
-  "{{ .chezmoi.homeDir }}/Library",
-  "{{ .chezmoi.homeDir }}/Music/Music",
   "{{ .chezmoi.homeDir }}/.Trash",
   "{{ .chezmoi.homeDir }}/.agent-browser",
   "{{ .chezmoi.homeDir }}/.android",
@@ -21,12 +17,17 @@ exclude = [
   "{{ .chezmoi.homeDir }}/.gnupg",
   "{{ .chezmoi.homeDir }}/.homebrew",
   "{{ .chezmoi.homeDir }}/.hushlogin",
+  "{{ .chezmoi.homeDir }}/.local",
   "{{ .chezmoi.homeDir }}/.local/state",
   "{{ .chezmoi.homeDir }}/.nono",
   "{{ .chezmoi.homeDir }}/.npm",
   "{{ .chezmoi.homeDir }}/.pulumi",
   "{{ .chezmoi.homeDir }}/.rustup",
   "{{ .chezmoi.homeDir }}/.thumbnails",
+  "{{ .chezmoi.homeDir }}/Desktop",
+  "{{ .chezmoi.homeDir }}/Library",
+  "{{ .chezmoi.homeDir }}/Movies",
+  "{{ .chezmoi.homeDir }}/Music/Music",
   "*.pyc",              # filename glob (matches anywhere)
   "*.o",
   "__pycache__",        # bare directory name
