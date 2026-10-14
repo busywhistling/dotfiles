@@ -33,7 +33,7 @@ function timemachine_exclude
   sudo tmutil addexclusion -p $HOME/Library/Containers/com.utmapp.QEMUHelper/
   sudo tmutil addexclusion -p $HOME/Downloads/iso/
 
-
+  sudo tmutil addexclusion -p $HOME/.lima/_disks
   sudo tmutil addexclusion -p $HOME/.android
   sudo tmutil addexclusion -p $HOME/.cache
   sudo tmutil addexclusion -p $HOME/.nono
