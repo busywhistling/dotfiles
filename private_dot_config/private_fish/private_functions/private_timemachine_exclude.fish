@@ -31,6 +31,7 @@ function timemachine_exclude
   sudo tmutil addexclusion -p $HOME/Music
   sudo tmutil addexclusion -p $HOME/Library/Containers/com.utmapp.UTM/
   sudo tmutil addexclusion -p $HOME/Library/Containers/com.utmapp.QEMUHelper/
+  sudo tmutil addexclusion -p $HOME/Documents/Zwift/
 
   sudo tmutil addexclusion -p $HOME/.lima/_disks
   sudo tmutil addexclusion -p $HOME/.android
