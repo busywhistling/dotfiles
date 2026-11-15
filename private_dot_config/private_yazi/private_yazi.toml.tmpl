@@ -3,7 +3,6 @@ ratio = [0,1,3]
 show_hidden = true
 # custom config, only works for fork: https://github.com/spencer-michaels/yazi
 exclude = [
-  "{{ .chezmoi.homeDir }}/Downloads",  # auto: yazi-downloads-exclude
   ".DS_Store",          # exact filename
   "Thumbs.db",          # exact filename
   "{{ .chezmoi.homeDir }}/.Trash",
@@ -16,6 +15,7 @@ exclude = [
   "{{ .chezmoi.homeDir }}/.cargo",
   "{{ .chezmoi.homeDir }}/.notes",
   "{{ .chezmoi.homeDir }}/.gradle",
+  "{{ .chezmoi.homeDir }}/.CFUserTextEncoding",
   "{{ .chezmoi.homeDir }}/.emulator_console_auth_token",
   "{{ .chezmoi.homeDir }}/.claude",
   "{{ .chezmoi.homeDir }}/.opencode",
