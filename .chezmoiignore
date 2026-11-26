@@ -98,8 +98,9 @@ Pictures
 .config/fish/functions/sync_media_library.fish
 {{ end }}
 
-# to the Mac, so manage it on both hosts but nowhere else.
-{{ if and (ne .chezmoi.hostname "macbook") (ne .chezmoi.hostname "hetzner") }}
+# The server owns its generated Brewfile; only the Mac keeps a managed copy
+# fetched from it, so chezmoi never overwrites the generated file there.
+{{ if ne .chezmoi.hostname "macbook" }}
 .config/Brewfile-hetzner
 {{ end }}
 
