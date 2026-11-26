@@ -7,8 +7,9 @@
 
 function maintain_steps
 {{ if eq .chezmoi.hostname "macbook" }}
+  # No chezmoi_update here: this host is the only machine that commits to the
+  # source repo, so there is nothing to pull.
   printf '%s\n' \
-    chezmoi_update'|'0'|'stream \
     timemachine_exclude'|'21600'|'stream \
     mbsync'|'21600 \
     rsync_pictures_to_ssd'|'21600'|'stream \
