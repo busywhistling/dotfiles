@@ -1,9 +1,8 @@
 function opencode
   # macOS: keep the machine awake while OpenCode runs.
-  # ships v1 there and its DB has been migrated.
   if test (uname) = Darwin
     caffeinate -i /opt/homebrew/bin/opencode $argv
   else
-    command $HOME/.opencode/bin/opencode $argv
+    command opencode $argv
   end
 end
