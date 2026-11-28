@@ -1,7 +1,7 @@
 /Users/paramjit/Development
 /Users/paramjit/Documents/6_alumni.gh
-/Users/paramjit/Documents/2_dev/vps/hometube/server-rs/target/*
-/Users/paramjit/Documents/2_dev/vps/logs/target/*
+/Users/paramjit/Development/2_dev/vps/hometube/server-rs/target/*
+/Users/paramjit/Development/2_dev/vps/logs/target/*
 /Users/paramjit/.config/hometube
 
 /Users/paramjit/Music/Music
@@ -28,4 +28,4 @@ node_modules
 **.icloud-photos-sync
 .icloud-sync-trust.json
 
-/Users/paramjit/Documents/2_dev/playground/yazi*
+/Users/paramjit/Development/2_dev/playground/yazi*

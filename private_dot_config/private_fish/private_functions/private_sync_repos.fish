@@ -2,7 +2,7 @@ function sync_repos
   set path (pwd)
 
   printf "\nMaintaining 2_dev\n"
-  cd "/Users/paramjit/Documents/2_dev"
+  cd "/Users/paramjit/Development/2_dev"
   hub sync --color
 
   cd /Users/paramjit/Development
