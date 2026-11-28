@@ -46,9 +46,11 @@ taplo.toml # repository metadata, not dotfiles
 !.ssh/config
 .thumbnails
 .Trash
+.backups
 Applications
 Desktop
 Documents
+Development
 Downloads
 Library
 Movies

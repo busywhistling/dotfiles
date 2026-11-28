@@ -3,13 +3,13 @@
   show_hidden = true
   # custom config, only works for fork: https://github.com/spencer-michaels/yazi
   exclude = [
-    "/Users/paramjit/Downloads", # auto: yazi-downloads-exclude
     ".DS_Store", # exact filename
     "Thumbs.db", # exact filename
     "/Users/paramjit/.Trash",
     "/Users/paramjit/.agent-browser",
     "/Users/paramjit/.obsidian-cli.sock",
     "/Users/paramjit/.android",
+    "/Users/paramjit/.backups",
     "/Users/paramjit/.aws",
     "/Users/paramjit/.bun",
     "/Users/paramjit/.cache",
@@ -20,6 +20,8 @@
     "/Users/paramjit/.gradle",
     "/Users/paramjit/Music",
     "/Users/paramjit/.rustfmt.toml",
+    "/Users/paramjit/Pictures/Photo Booth-Mediathek",
+    "/Users/paramjit/Pictures/Photos Library.photoslibrary",
     "/Users/paramjit/.CFUserTextEncoding",
     "/Users/paramjit/.emulator_console_auth_token",
     "/Users/paramjit/.claude",
