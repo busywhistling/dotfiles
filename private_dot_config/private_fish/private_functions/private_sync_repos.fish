@@ -2,7 +2,7 @@ function sync_repos
   set path (pwd)
 
   printf "\nMaintaining 2_dev\n"
-  cd "$HOME/Documents/2_dev"
+  cd "$HOME/Development/2_dev"
   hub sync --color
 
   cd $HOME/Development
