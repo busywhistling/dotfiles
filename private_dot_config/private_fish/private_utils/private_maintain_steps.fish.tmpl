@@ -175,7 +175,7 @@ function maintain_step_dietpi_maintain
 end
 
 function maintain_step_hometube_backup
-  if test -f ~/Documents/vps_backups/(date +%F)/hometube.db
+  if test -f ~/Documents/backups/hometube/hometube-(date +%F).db
     return $MAINTAIN_SKIPPED
   end
   printf "Backing up today's HomeTube database\n"
