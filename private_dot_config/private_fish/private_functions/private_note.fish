@@ -1,15 +1,14 @@
-function note
-  set path (pwd)
+function note --description 'Open this month\'s journal note in the Obsidian vault'
+  set -l path (pwd)
+  set -l inbox_location "$HOME/Documents/0_Inbox"
+  set -l curr_month (date +"%Y-%m")
+  set -l inboxfile "Journal-$curr_month.md"
 
-  set inbox_location "/Users/paramjit/Documents/5_notes/0_Inbox"
-  set curr_month (date +"%Y-%m")
-  set inboxfile "Journal-$curr_month.typ"
-  
+  mkdir -p $inbox_location
   cd $inbox_location
+
   if test -e $inboxfile
-    # Attempting to reproduce the exact keystroke sequence with :normal and
-    # literal <Esc> is trickier because escaping <Esc> on the shell can be
-    # error-prone; the append()+startinsert approach is simpler and reliable.
+    # Newest entries go on top: two blank lines, cursor in insert mode at line 1.
     nvim -c "call append(0,['',''])" -c "normal! gg" -c "startinsert" $inboxfile
   else
     nvim $inboxfile
