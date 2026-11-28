@@ -3,7 +3,10 @@
 # Edit the template and run `chezmoi apply`; local changes are overwritten.
 
 function sync_media_library
-  cd {{ .media.projectDir }}
+  # Not from template data: media.projectDir still pointed at the pre-move
+  # ~/Documents/2_dev, and 1Password environments cannot be written from the
+  # CLI, so the path lives here where a move is one template edit away.
+  cd {{ .chezmoi.homeDir }}/Development/2_dev/ytdl.py
   uv sync --upgrade
   uv run src/main.py
   git commit -am "chore: update media library"
