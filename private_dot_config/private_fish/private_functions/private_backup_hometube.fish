@@ -1,8 +1,8 @@
 function backup_hometube
   # Dated SQLite snapshots of the hometube database on hetzner, stored under
-  # ~/Documents/backups/hometube for the existing restic pass. The live database
-  # is copied with sqlite3's backup API, which is safe while hometube-server runs.
-  set -l backup_root ~/Documents/backups/hometube
+  # ~/.backups/hometube. The live database is copied with sqlite3's backup API,
+  # which is safe while hometube-server is running.
+  set -l backup_root ~/.backups/hometube
   set -l date_stamp (date +%F)
   set -l dest $backup_root/hometube-$date_stamp.db
   set -l partial $dest.partial
@@ -16,7 +16,7 @@ function backup_hometube
   end
 
   mkdir -p $backup_root
-  chmod 700 ~/Documents/backups $backup_root
+  chmod 700 ~/.backups $backup_root
 
   # Drop partial files left behind by earlier failed runs.
   for stale in (ls -1 $backup_root 2>/dev/null)

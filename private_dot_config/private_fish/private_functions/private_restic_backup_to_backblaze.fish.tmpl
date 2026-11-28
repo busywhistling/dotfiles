@@ -11,6 +11,7 @@ function restic_backup_to_backblaze
   caffeinate -i restic backup \
     /Users/paramjit/Music \
     /Users/paramjit/Documents \
+    /Users/paramjit/.backups \
     /Users/paramjit/Pictures \
     --exclude-file=/Users/paramjit/.config/restic/excludefile
 
