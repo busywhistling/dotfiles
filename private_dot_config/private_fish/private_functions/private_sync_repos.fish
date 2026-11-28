@@ -5,7 +5,7 @@ function sync_repos
   cd "$HOME/Documents/2_dev"
   hub sync --color
 
-  cd $HOME/Documents/3_github
+  cd $HOME/Development
   printf "\nSyncing downloaded repos\n"
   for repo in (ls)
     cd $repo
@@ -16,5 +16,5 @@ function sync_repos
 
   cd $path
 
-  ls ~/Documents/3_github/ > ~/Documents/5_notes/gitclones.typ
+  ls ~/Development/ > ~/Documents/5_notes/gitclones.typ
 end
