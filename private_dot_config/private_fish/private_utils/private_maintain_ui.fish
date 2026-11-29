@@ -64,16 +64,28 @@ end
 # lines. rsync and mbsync rewrite the same line with a carriage return, so
 # only the final state of each line is kept: the log reads as one line per
 # file instead of hundreds of frames.
+#
+# A step wrapped in a pty (script, for a child that block-buffers on a pipe)
+# also gets CRLF line endings, so the trailing carriage returns go first.
+# Otherwise "foo\r" would look like a line rewritten back to empty.
 function maintain_ui_indent
   while true
     set -l line
     if read -l line
-      printf '  %s\n' (string replace -r '.*\r\s*' '' -- $line)
+      printf '  %s\n' (maintain_ui_flatten $line)
     else
-      test -n "$line"; and printf '  %s\n' (string replace -r '.*\r\s*' '' -- $line)
+      test -n "$line"; and printf '  %s\n' (maintain_ui_flatten $line)
       return 0
     end
   end
+end
+
+# The last state of one line: drop the line's own carriage returns, then keep
+# only what follows the final one. Two statements, not `and`: string replace
+# exits 1 when nothing matched, which is the common case here.
+function maintain_ui_flatten -a line
+  set -l flat (string replace -r '\r+\s*$' '' -- $line)
+  string replace -r '.*\r\s*' '' -- $flat
 end
 
 # Show the end of a failed step's log, so the reason is on screen without
