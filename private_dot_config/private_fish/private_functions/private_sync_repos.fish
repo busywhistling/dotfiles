@@ -16,5 +16,5 @@ function sync_repos
 
   cd $path
 
-  ls ~/Development/ > ~/Documents/5_notes/gitclones.typ
+  ls ~/Development/ > ~/Documents/gitclones.md
 end

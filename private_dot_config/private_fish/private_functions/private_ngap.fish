@@ -1,6 +1,6 @@
 function ngap
   set path (pwd)
-  cd ~/Documents/5_notes/
+  cd ~/Documents
   git add .
   git commit -am "updates"
   gp
