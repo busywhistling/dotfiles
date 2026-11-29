@@ -7,9 +7,20 @@
     "tips": false
   },
   "plugins": [
+{{- if eq .chezmoi.hostname "hetzner" }}
+    {
+      "package": "{{ .chezmoi.homeDir }}/.config/opencode/plugins/ramble",
+      "options": {
+        "directory": "{{ .chezmoi.homeDir }}/oc",
+        "logFile": "{{ .chezmoi.homeDir }}/.local/state/ramble/plugin.log",
+        "intervalMs": 5000
+      }
+    }
+{{- else }}
 {{- if hasKey . "external" }}
 {{- if .external.opencodePlugin }}
     "{{ .external.opencodePlugin }}"
+{{- end }}
 {{- end }}
 {{- end }}
   ],
@@ -17,6 +28,9 @@
     "servers": {
       "browse": {
         "type": "local",
+{{- if eq .chezmoi.hostname "hetzner" }}
+        "disabled": true,
+{{- end }}
         "command": [
           "/Users/paramjit/.local/bin/browse",
           "mcp"
@@ -27,4 +41,11 @@
       }
     }
   }
+{{- if eq .chezmoi.hostname "hetzner" }}
+{{- if hasKey . "opencodeModel" }}
+{{- if .opencodeModel }},
+  "model": "{{ .opencodeModel }}"
+{{- end }}
+{{- end }}
+{{- end }}
 }

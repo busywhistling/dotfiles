@@ -65,6 +65,7 @@ Pictures
 .config/fish/fish_variables
 .config/fish/fishd.tmp.*
 .config/karabiner/automatic_backups
+.config/mole
 .config/nono/packages
 .config/nono/pack-update-hints.json
 .config/nono/profile-drafts
@@ -124,4 +125,20 @@ Pictures
 # .hushlogin suppresses the login banner; only needed on the Linux hosts.
 {{ if ne .chezmoi.os "linux" }}
 .hushlogin
+{{ end }}
+
+# systemd user units for the OpenCode server only make sense on Linux, and the
+# warmup script they call is part of that setup (.local/bin is ignored above).
+{{ if ne .chezmoi.os "linux" }}
+.config/systemd
+{{ end }}
+{{ if eq .chezmoi.os "linux" }}
+!.local/bin/opencode-warmup
+{{ end }}
+
+# The nono sandbox plugin and its skill are Mac-only: the package they link to
+# is not installed on the Linux hosts, so the symlinks would dangle there.
+{{ if ne .chezmoi.hostname "macbook" }}
+.config/opencode/plugins/nono-sandbox.ts
+.config/opencode/skills/nono-sandbox
 {{ end }}

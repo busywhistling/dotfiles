@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep OpenCode locations loaded (and the Ramble poller alive)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=opencode-warmup.service
+
+[Install]
+WantedBy=timers.target

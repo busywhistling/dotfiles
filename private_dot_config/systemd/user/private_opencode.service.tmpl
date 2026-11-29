@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenCode server (managed background service)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-{{ .chezmoi.homeDir }}/.config/opencode/server.env
+Environment=PATH=/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:{{ .chezmoi.homeDir }}/bin:{{ .chezmoi.homeDir }}/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=BASH_ENV={{ .chezmoi.homeDir }}/.bashrc
+ExecStart=/home/linuxbrew/.linuxbrew/bin/opencode service start
+ExecStartPost={{ .chezmoi.homeDir }}/.local/bin/opencode-warmup
+ExecStop=/home/linuxbrew/.linuxbrew/bin/opencode service stop
+
+[Install]
+WantedBy=default.target

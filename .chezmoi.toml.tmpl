@@ -16,4 +16,7 @@ sourceDir = "~/.config/chezmoi/sourceDir"
 [data]
   fullName = "{{ promptStringOnce . "fullName" "Full name for git commits" }}"
   email    = "{{ promptStringOnce . "email"    "Primary git email" }}"
+{{ if eq .chezmoi.hostname "hetzner" }}
+  opencodeModel = "{{ promptStringOnce . "opencodeModel" "Default OpenCode model (empty to skip)" }}"
+{{ end }}
 {{ end }}
