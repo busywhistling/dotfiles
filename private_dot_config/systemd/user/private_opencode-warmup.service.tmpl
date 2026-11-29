@@ -1,0 +1,7 @@
+[Unit]
+Description=Wake OpenCode so it loads its locations
+
+[Service]
+Type=oneshot
+Environment=PATH=/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:{{ .chezmoi.homeDir }}/bin:{{ .chezmoi.homeDir }}/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart={{ .chezmoi.homeDir }}/.local/bin/opencode-warmup

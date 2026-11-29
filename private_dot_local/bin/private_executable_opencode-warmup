@@ -1,0 +1,30 @@
+#!/usr/bin/env fish
+# Wake the OpenCode server so it resolves its default location.
+#
+# Locations load lazily: until a client touches one, no plugin instance exists,
+# and the Ramble plugin is what polls the relay. Run this from ExecStartPost so
+# a restart resumes polling immediately, and from a timer as insurance.
+#
+# The same timer is the crash guard for opencode.service: if the managed
+# service died, `opencode service start` brings it back (it is a no-op when the
+# service is healthy). It is skipped when the unit is stopped on purpose;
+# systemd user units supply the PATH that makes `opencode` resolvable.
+
+set -l envfile ~/.config/opencode/server.env
+test -r $envfile; or exit 0
+
+set -l pw (sed -n 's/^OPENCODE_SERVER_PASSWORD=//p' $envfile | head -n1)
+test -z "$pw"; and exit 0
+
+if systemctl --user is-active --quiet opencode.service
+  opencode service start >/dev/null 2>&1
+end
+
+for attempt in (seq 1 60)
+  if printf 'user = "opencode:%s"\n' $pw | curl -sf -m 2 -K - http://127.0.0.1:4096/api/location >/dev/null 2>&1
+    exit 0
+  end
+  sleep 1
+end
+
+exit 0
