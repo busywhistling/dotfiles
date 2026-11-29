@@ -24,9 +24,9 @@ function maintain_steps
     update_neovim_plugins'|'21600 \
     sync_repos'|'21600 \
     mole'|'2629800'|'tty \
-    hetzner_maintain'|'21600 \
+    hetzner_maintain'|'21600'|'stream \
     hetzner_brewfile'|'21600 \
-    dietpi_maintain'|'86400 \
+    dietpi_maintain'|'86400'|'stream \
     hometube_backup'|'0 \
     dotfiles_commit'|'0 \
     restic_backup_to_backblaze'|'21600'|'stream
@@ -145,7 +145,6 @@ function maintain_step_mole
 end
 
 function maintain_step_hetzner_maintain
-  printf 'Maintaining hetzner\n'
   ssh -o ConnectTimeout=5 -o BatchMode=yes hetzner maintain
   set -l code $status
   if test $code -ne 0
@@ -171,7 +170,6 @@ function maintain_step_hetzner_brewfile
 end
 
 function maintain_step_dietpi_maintain
-  printf 'Maintaining dietpi\n'
   if not maintain_dietpi
     printf 'warning: dietpi maintenance failed\n'
     return 1
@@ -293,7 +291,12 @@ function maintain_step_hermes_update
   if not command -q hermes
     return $MAINTAIN_SKIPPED
   end
-  hermes update --yes
+  # `hermes` is a Python wrapper started with -I, so it ignores PYTHONUNBUFFERED
+  # and block-buffers on a pipe: an ssh caller would see nothing until the
+  # buffer filled. A pty makes it line-buffer, and `script` gives one to this
+  # child only, so the rest of the run stays without a terminal (apt and dpkg
+  # keep their non-interactive defaults).
+  env TERM=dumb script -qec 'hermes update --yes' /dev/null
 end
 {{ end }}
 

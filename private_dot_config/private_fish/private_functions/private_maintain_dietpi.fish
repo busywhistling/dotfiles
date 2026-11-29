@@ -43,6 +43,10 @@ function maintain_dietpi --description "Update DietPi and Debian packages over S
       set back 1
       break
     end
+    # Streamed, the run would otherwise look hung for up to three minutes.
+    if test (math "$i % 6") -eq 0
+      printf "dietpi: still waiting for SSH (attempt %s/36)\n" $i
+    end
   end
   if test $back -eq 0
     printf "error: dietpi did not come back after reboot\n"
