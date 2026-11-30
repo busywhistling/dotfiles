@@ -30,6 +30,15 @@ sketchybar --add item clock left \
            --add item battery right \
            --set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
            --subscribe battery system_woke power_source_change \
+           --add item vpn right \
+           --set vpn update_freq=10 script="$PLUGIN_DIR/vpn.fish" \
+           --set vpn icon.background.drawing=on \
+           --set vpn icon.background.image="$CONFIG_DIR/assets/icon_openvpn.png" \
+           --set vpn icon.background.image.scale=0.0301 \
+           --set vpn icon.width=19 \
+           --set vpn icon.padding_left=4 icon.padding_right=4 \
+           --set vpn label.drawing=off drawing=off \
+           --subscribe vpn system_woke \
            --add item cdp right \
            --set cdp update_freq=600 script="$PLUGIN_DIR/cdp.sh" \
            --set cdp label.color=0xffffff00 \
