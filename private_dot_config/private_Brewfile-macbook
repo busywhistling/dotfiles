@@ -135,11 +135,11 @@ cask "brave-origin"  # Privacy-focused web browser
 cask "busycal"  # Calendar software focusing on flexibility and reliability
 cask "discord"  # Voice and text chat software
 cask "fluidvoice"  # Offline voice-to-text dictation app with AI enhancement
-cask "font-fira-code"  # 
-cask "font-hack-nerd-font"  # 
-cask "font-iosevka"  # 
-cask "font-sf-mono"  # 
-cask "font-sf-pro"  # 
+cask "font-fira-code"  # Monospaced coding typeface with ligatures for programming operators
+cask "font-hack-nerd-font"  # Hack patched with Nerd Fonts developer icons
+cask "font-iosevka"  # Narrow monospaced coding typeface with configurable character shapes
+cask "font-sf-mono"  # Monospaced San Francisco typeface for code and terminals
+cask "font-sf-pro"  # San Francisco system typeface for Apple platforms
 cask "ghostty"  # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "harper-desktop"  # Grammar checker for developers
 cask "iina"  # Free and open-source media player
@@ -150,6 +150,7 @@ cask "microsoft-teams"  # Meet, chat, call, and collaborate in just one place
 cask "monitorcontrol"  # Tool to control external monitor brightness & volume
 cask "obsidian"  # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "opencode-desktop"  # AI coding agent desktop client
+cask "opendisplay"  # Second-display utility for iPhone and iPad over USB and Wi-Fi
 cask "openvpn-connect"  # Client program for the OpenVPN Access Server
 cask "podman-desktop"  # Browse, manage, inspect containers and images
 cask "popclip"  # Used to access context-specific actions when text is selected
