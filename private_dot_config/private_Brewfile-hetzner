@@ -12,6 +12,7 @@ brew "fish"  # User-friendly command-line shell for UNIX-like operating systems
 brew "fnm"  # Fast and simple Node.js version manager
 brew "git-delta"  # Syntax-highlighting pager for git and diff output
 brew "git"  # Distributed revision control system
+brew "glow"  # Render markdown on the CLI
 brew "hub"  # Add GitHub support to git on the command-line
 brew "lazygit"  # Simple terminal UI for git commands
 brew "neovim"  # Ambitious Vim-fork focused on extensibility and agility
