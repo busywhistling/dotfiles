@@ -121,10 +121,16 @@ end
 set -l dir (command mktemp -d)
 set -l fifo $dir/data.json
 command mkfifo $fifo
-printf '%s' $data | command sh -c 'v=$(cat); while printf %s "$v" > "$1"; do :; done' _ $fifo &
+# Serve exactly one copy. chezmoi reads the data file once and stops at the
+# end of the document, so a second copy (which the old loop wrote as soon as
+# the first reader was still open) or half of one makes a slow reader see
+# trailing or truncated JSON, which chezmoi reports as "expected EOF".
+printf '%s' $data | command sh -c 'cat > "$1"' _ $fifo &
 set -l writer $last_pid
 command $real --override-data-file $fifo $argv
 set -l st $status
+# A command that never reads the data file (say, a usage error) leaves the
+# writer blocked in open(); killing it releases the fifo before cleanup.
 kill $writer 2>/dev/null
 wait $writer 2>/dev/null
 rm -rf $dir
