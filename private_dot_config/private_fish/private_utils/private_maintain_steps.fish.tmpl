@@ -59,6 +59,25 @@ function maintain_commit_dotfiles -a message
   return 0
 end
 
+# Whether dietpi answers on the home LAN. Its SSH config points at the LAN
+# address, so a failed TCP connect means the laptop is away from home. Nothing
+# runs on the machine and 1Password is untouched: this is only a port check.
+function maintain_dietpi_online
+  # Without nc, let SSH decide and report its own failure.
+  if not command -q nc
+    return 0
+  end
+  # `dietpi` is an SSH alias, not a DNS name, so ask SSH for the address. -G
+  # prints the effective config without connecting; -G on nc is macOS's
+  # connect timeout.
+  set -l config (ssh -G dietpi 2>/dev/null)
+  set -l host (string match -rg '^hostname\s+(\S+)' -- $config)
+  test -n "$host"; or return 0
+  set -l port (string match -rg '^port\s+(\S+)' -- $config)
+  test -n "$port"; or set port 22
+  command nc -z -G 2 $host $port >/dev/null 2>&1
+end
+
 # --- step bodies ---------------------------------------------------------
 #
 # Return 0 when done, $MAINTAIN_SKIPPED when there was nothing to do, and
@@ -170,6 +189,12 @@ function maintain_step_hetzner_brewfile
 end
 
 function maintain_step_dietpi_maintain
+  # Only reachable at home. Away from home this is a skip, not a failure, so it
+  # is retried on the next run instead of waiting out the daily interval.
+  if not maintain_dietpi_online
+    printf 'dietpi is not on the local network\n'
+    return $MAINTAIN_SKIPPED
+  end
   if not maintain_dietpi
     printf 'warning: dietpi maintenance failed\n'
     return 1

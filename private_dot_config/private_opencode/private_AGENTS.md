@@ -29,3 +29,10 @@ Indent fish scripts with **two spaces** per level, never four. Format with
 `fishfmt` and verify with `fishfmt --check`; `fish_indent` would rewrite them
 with four spaces and has no width option. `fishfmt` itself is a Python program,
 not a shell script.
+
+## Calendar
+
+Whenever I speak of "the calendar", I mean the **Fastmail calendar**. Use the
+`fastmail` MCP tools (`list_calendars`, `compose_event`, `search_events`, etc.)
+for all calendar work — never another provider. "Add it to my calendar" means
+the Fastmail calendar.
