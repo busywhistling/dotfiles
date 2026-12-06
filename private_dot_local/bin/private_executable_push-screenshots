@@ -1,199 +1,244 @@
-#!/usr/bin/env bash
-# push-screenshots — import screenshots into the iCloud Photos library, then remove local files.
+#!/usr/bin/env fish
+# push-screenshots — import screenshots into the iCloud Photos library, then
+# move the local copies to the Trash.
 #
-# Uses the macOS Photos app as the upload agent: files are imported into the
-# (cloud-resident) Photos library, which syncs to iCloud asynchronously — so the
-# local copy can be trashed immediately after import, even before the network
-# upload finishes.
+# The import is delegated to `osxphotos import`, which drives Photos over
+# AppleEvents but waits until the app actually answers before sending anything,
+# and retries after killing Photos if an AppleEvent times out.
+#
+# The previous version hand-rolled the AppleScript:
+#   tell application "Photos"
+#       launch
+#       if not (exists album "Screenshots") then ...
+# Photos' `launch` does not wait for the library to open, so the `exists album`
+# query could arrive while the app was still cold-starting.  Photos then span a
+# nested run loop waiting for a library that never opened: the app looked open
+# but ignored every click and had to be force quit.  `osxphotos` closes that
+# hole, so the script no longer talks to Photos directly and never quits it.
 #
 # Idempotent: content hashes of imported files are recorded in a manifest and
-# skipped on subsequent runs.
+# skipped on later runs.  `--skip-dups` is a second safety net inside Photos.
 #
 # Usage: push-screenshots [OPTIONS]
 #   --dry-run       list what would be imported, change nothing
 #   --source DIR    screenshots folder (default ~/Pictures/Screenshots)
-#   --album NAME    target Photos album (default "Screenshots")
-#   --chunk N       files per AppleScript import call (default 40)
+#   --album NAME    target Photos album, created if missing (default "Screenshots")
+#   --library PATH  Photos library (default ~/Pictures/Photos Library.photoslibrary)
 #   --limit N       stop after N files (for testing)
+#   -v, --verbose   pass through osxphotos' per-file detail
 #   -h, --help      show this help
-set -euo pipefail
 
-SRC="${HOME}/Pictures/Screenshots"
-ALBUM="Screenshots"
-CHUNK=40
-DRY_RUN=0
-LIMIT=0
-STATE_DIR="${HOME}/.local/state/push-screenshots"
-MANIFEST="${STATE_DIR}/manifest.tsv"
+set -gx PATH /opt/homebrew/bin /usr/local/bin $PATH
 
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --dry-run) DRY_RUN=1; shift ;;
-        --source)  SRC="$2"; shift 2 ;;
-        --album)   ALBUM="$2"; shift 2 ;;
-        --chunk)   CHUNK="$2"; shift 2 ;;
-        --limit)   LIMIT="$2"; shift 2 ;;
-        -h|--help)
-            sed -n '14,20p' "$0"; exit 0 ;;
-        *)
-            echo "unknown option: $1" >&2; exit 1 ;;
-    esac
-done
+set -g STATE_DIR $HOME/.local/state/push-screenshots
+set -g MANIFEST $STATE_DIR/manifest.tsv
+set -g LOCK $STATE_DIR/lock
+set -g IMPORT_TIMEOUT 300
 
-mkdir -p "$STATE_DIR"
-touch "$MANIFEST"
+function __usage
+  printf '%s\n' \
+    'push-screenshots — import screenshots into Photos, then trash the local copies.' \
+    '' \
+    'Usage: push-screenshots [OPTIONS]' \
+    '  --dry-run       list what would be imported, change nothing' \
+    '  --source DIR    screenshots folder (default ~/Pictures/Screenshots)' \
+    '  --album NAME    target Photos album, created if missing (default "Screenshots")' \
+    '  --library PATH  Photos library (default ~/Pictures/Photos Library.photoslibrary)' \
+    '  --limit N       stop after N files (for testing)' \
+    '  -v, --verbose   pass through osxphotos per-file detail' \
+    '  -h, --help      show this help'
+end
 
-# Prevent overlapping runs (launchd may fire while an import is in progress).
-LOCK="$STATE_DIR/lock"
-if ! mkdir "$LOCK" 2>/dev/null; then
-    echo "Another push-screenshots run is in progress; skipping." >&2
+if not argparse 'dry-run' 'source=' 'album=' 'library=' 'limit=' 'v/verbose' 'h/help' -- $argv
+  __usage >&2
+  exit 2
+end
+
+if set -q _flag_h
+  __usage
+  exit 0
+end
+
+set -l src $HOME/Pictures/Screenshots
+set -q _flag_source; and set src $_flag_source
+set -g album Screenshots
+set -q _flag_album; and set album $_flag_album
+
+# osxphotos finds the library by resolving a bookmark stored in
+# ~/Library/Containers/com.apple.Photos/.../com.apple.Photos.plist.  That lookup
+# fails when the job runs from launchd ("Could not determine path to Photos
+# library"), so pin the path when we can find it.
+set -g library ''
+if set -q _flag_library
+  set library $_flag_library
+else if test -d "$HOME/Pictures/Photos Library.photoslibrary"
+  set library "$HOME/Pictures/Photos Library.photoslibrary"
+end
+
+set -l limit 0
+set -q _flag_limit; and set limit $_flag_limit
+set -l dry_run 0
+set -q _flag_dry_run; and set dry_run 1
+set -g verbose 0
+set -q _flag_v; and set verbose 1
+
+# Allow a leading "~" without forcing the caller through `eval`.
+switch $src
+  case '~'
+    set src $HOME
+  case '~/*'
+    set src $HOME/(string sub -s 3 -- $src)
+end
+
+test -d $src; or begin
+  echo "push-screenshots: no such folder: $src" >&2
+  exit 1
+end
+
+command mkdir -p $STATE_DIR
+command touch $MANIFEST
+
+# --- lock, with stale-lock recovery -----------------------------------------
+# launchd SIGKILLs a job that overruns its exit timeout, which used to leave the
+# lock behind and silently disable every later run.
+if test -d $LOCK
+  set -l holder (cat $LOCK/pid 2>/dev/null)
+  if test -n "$holder"; and command kill -0 $holder 2>/dev/null
+    echo "Another push-screenshots run (pid $holder) is in progress; skipping." >&2
     exit 0
-fi
-trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+  end
+  echo "Removing stale lock left by pid $holder." >&2
+  command rm -rf $LOCK
+end
+command mkdir -p $LOCK; or exit 0
+echo $fish_pid >$LOCK/pid
 
-# --- helpers ---
+function __release_lock --on-event fish_exit
+  command rm -rf $LOCK
+end
 
-hash_file() {
-    shasum -a 256 "$1" | awk '{print $1}'
-}
+# --- helpers ----------------------------------------------------------------
+function __timeout_bin
+  for cand in gtimeout timeout
+    command -q $cand; and echo $cand; and return 0
+  end
+  return 1
+end
 
-trash_file() {
-    local f="$1" base name ext dest i
-    base=$(basename "$f")
-    if [[ "$base" == *.* ]]; then
-        name="${base%.*}"; ext=".${base##*.}"
+function __trash --argument-names file
+  set -l base (basename $file)
+  set -l dest $HOME/.Trash/$base
+  if test -e $dest
+    set -l root $base
+    set -l ext ''
+    if string match -q '*.*' -- $base
+      set root (string replace -r '\.[^.]*$' '' -- $base)
+      set ext (string replace -r '^.*(\.[^.]*)$' '$1' -- $base)
+    end
+    set -l i 2
+    while test -e $dest
+      set dest $HOME/.Trash/"$root $i$ext"
+      set i (math $i + 1)
+    end
+  end
+  command mv -- $file $dest
+end
+
+# Import one file, retrying once.  On an AppleEvent timeout Photos is wedged, so
+# kill it; osxphotos relaunches and re-waits for it on the retry.
+function __import_one --argument-names file
+  set -l tmo (__timeout_bin)
+  set -l opts --no-progress --skip-dups --album $album
+  test -n "$library"; and set -a opts --library $library
+  test $verbose -eq 1; and set -a opts --verbose
+
+  for attempt in 1 2
+    if test -n "$tmo"
+      $tmo $IMPORT_TIMEOUT osxphotos import $opts -- $file
     else
-        name="$base"; ext=""
-    fi
-    dest="$HOME/.Trash/$base"
-    for ((i = 2; ; i++)); do
-        [[ -e "$dest" ]] || break
-        dest="$HOME/.Trash/${name} ${i}${ext}"
-    done
-    mv "$f" "$dest"
-}
+      osxphotos import $opts -- $file
+    end
+    set -l code $status
+    test $code -eq 0; and return 0
 
-esc() {  # escape a path for embedding in AppleScript double-quoted strings
-    local s="$1"
-    s=${s//\\/\\\\}
-    s=${s//\"/\\\"}
-    printf '%s' "$s"
-}
+    if test $attempt -eq 1
+      if test $code -eq 124 -o $code -eq 137
+        echo "  import timed out after $IMPORT_TIMEOUT s; killing Photos and retrying" >&2
+        command killall -q Photos 2>/dev/null
+      else
+        echo "  import failed (exit $code); retrying once" >&2
+      end
+      sleep 2
+    end
+  end
+  return 1
+end
 
-# Import a list of files in one Photos AppleScript call.
-# Echoes the number of media items actually imported.
-import_batch() {
-    local list="" n=$1; shift
-    local i f
-    for ((i = 0; i < n; i++)); do
-        f="$1"; shift
-        list+="POSIX file \"$(esc "$f")\""
-        ((i < n - 1)) && list+=", "
-    done
-    osascript -e "tell application \"Photos\"
-    launch
-    if not (exists album \"${ALBUM}\") then
-        make new album named \"${ALBUM}\"
-    end if
-    set importedItems to import {${list}} skip check duplicates yes into album \"${ALBUM}\"
-    return count of importedItems
-end tell" 2>/dev/null || echo 0
-}
+# --- collect files not yet imported -----------------------------------------
+set -l files (command find $src -maxdepth 1 -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.heic' \
+    -o -iname '*.tif' -o -iname '*.tiff' -o -iname '*.gif' -o -iname '*.pdf' \
+    -o -iname '*.mov' -o -iname '*.mp4' \) | command sort)
 
-# Record content hash in manifest, then move the local file to Trash.
-commit_file() {
-    local f="$1" sha
-    sha=$(hash_file "$f")
-    if ! trash_file "$f"; then
-        echo "warn: could not trash $f — imported, so it is safe to leave it in place" >&2
-    fi
-    printf '%s\t%s\t%s\n' "$sha" "$(date -Iseconds)" "$f" >>"$MANIFEST"
-}
+set -l pending
+for file in $files
+  set -l sha (command shasum -a 256 -- $file | string replace -r '\s.*$' '')
+  if awk -F'\t' -v s="$sha" '$1 == s { found = 1 } END { exit !found }' $MANIFEST
+    continue   # already imported in some prior run
+  end
+  set -a pending $file
+  if test $limit -gt 0; and test (count $pending) -ge $limit
+    break
+  end
+end
 
-# --- collect files not yet imported ---
+set -l total (count $pending)
+set -l suffix ''
+test $dry_run -eq 1; and set suffix ' (dry run)'
+echo "Found $total file(s) to import into album '$album'$suffix"
 
-shopt -s nullglob nocaseglob
-files=()
-for f in "$SRC"/*.{png,jpg,jpeg,heic,tif,tiff,gif,pdf,mov,mp4}; do
-    [[ -f "$f" ]] || continue
-    sha=$(hash_file "$f")
-    if awk -F'\t' -v s="$sha" '$1 == s { found = 1 } END { exit !found }' "$MANIFEST"; then
-        continue   # already imported in some prior run
-    fi
-    files+=("$f")
-    (( LIMIT > 0 && ${#files[@]} >= LIMIT )) && break
-done
-shopt -u nullglob nocaseglob
+if test $total -eq 0
+  echo "Nothing to do — no unimported screenshots in $src."
+  exit 0
+end
 
-total=${#files[@]}
-echo -n "Found $total file(s) to import into album '${ALBUM}'"
-if [[ $DRY_RUN -eq 1 ]]; then
-    echo " (dry run)"
-else
-    echo ""
-fi
+if test $dry_run -eq 1
+  for file in $pending
+    set -l size (command du -h -- $file | string replace -r '\s.*$' '')
+    printf '%8s  %s\n' $size (basename $file)
+  end
+  exit 0
+end
 
-if [[ $total -eq 0 ]]; then
-    echo "Nothing to do — no unimported screenshots in $SRC."
-    exit 0
-fi
+# --- import and clean up ----------------------------------------------------
+set -l imported 0
+set -l failed
 
-if [[ $DRY_RUN -eq 1 ]]; then
-    for f in "${files[@]}"; do
-        printf '%8s  %s\n' "$(du -h "$f" | cut -f1)" "$(basename "$f")"
-    done
-    exit 0
-fi
+for file in $pending
+  echo "Importing "(basename $file)
+  if not __import_one $file
+    echo "  FAILED: "(basename $file) >&2
+    set -a failed $file
+    continue
+  end
 
-# --- import and clean up ---
+  set -l sha (command shasum -a 256 -- $file | string replace -r '\s.*$' '')
+  if __trash $file
+    printf '%s\t%s\t%s\n' $sha (date -Iseconds) $file >>$MANIFEST
+    set imported (math $imported + 1)
+  else
+    echo "  warn: imported but could not move $file to the Trash — leaving it in place" >&2
+    set -a failed $file
+  end
+end
 
-imported=0
-failed=()
-
-for ((start = 0; start < total; start += CHUNK)); do
-    want=$(( total - start ))
-    (( want > CHUNK )) && want=$CHUNK
-    got=$(import_batch "$want" "${files[@]:start:CHUNK}" | tail -n 1)
-    echo "Batch $((start / CHUNK + 1)): ${got} of ${want} imported"
-
-    if [[ "$got" -ne "$want" ]]; then
-        echo "Falling back to per-file import for this batch." >&2
-        got=0
-        for f in "${files[@]:start:CHUNK}"; do
-            one=$(osascript -e "tell application \"Photos\"
-                if not (exists album \"${ALBUM}\") then
-                    make new album named \"${ALBUM}\"
-                end if
-                set importedItems to import {POSIX file \"$(esc "$f")\"} skip check duplicates yes into album \"${ALBUM}\"
-                return count of importedItems
-            end tell" 2>/dev/null || echo 0)
-            if [[ "$one" -gt 0 ]]; then
-                commit_file "$f"
-                got=$((got + 1))
-            else
-                failed+=("$f")
-                echo "  FAILED: $(basename "$f")" >&2
-            fi
-        done
-        imported=$((imported + got))
-        continue
-    fi
-
-    for f in "${files[@]:start:CHUNK}"; do
-        commit_file "$f"
-    done
-    imported=$((imported + want))
-done
-
-osascript -e 'tell application "Photos" to quit' 2>/dev/null || true
-
-if [[ ${#failed[@]} -gt 0 ]]; then
-    echo "Done with ${#failed[@]} failure(s), left in place:" >&2
-    for f in "${failed[@]}"; do
-        echo "  $f" >&2
-    done
-    exit 1
-fi
+if test (count $failed) -gt 0
+  echo "Done with "(count $failed)" failure(s), left in place:" >&2
+  for file in $failed
+    echo "  $file" >&2
+  end
+  exit 1
+end
 
 echo "Done — $imported file(s) imported into Photos and their local copies moved to Trash."
-echo "Check macOS Photos > album '${ALBUM}' to confirm, then empty the Trash when convenient."
+echo "Check macOS Photos > album '$album' to confirm, then empty the Trash when convenient."

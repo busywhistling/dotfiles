@@ -13,8 +13,18 @@
 		<string>{{ .chezmoi.homeDir }}/.local/bin/push-screenshots</string>
 	</array>
 
+	<!-- launchd's default PATH has no Homebrew, so the script's
+	     `#!/usr/bin/env fish` would not resolve. -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+
 	<!-- Fire whenever something appears in (or changes inside) the Screenshots folder,
-	     and once at login to catch anything left over. -->
+	     and once at login to catch anything left over.  The extra run this causes
+	     when the script moves a file to the Trash is cheap: it finds no new files
+	     and never touches Photos. -->
 	<key>WatchPaths</key>
 	<array>
 		<string>{{ .chezmoi.homeDir }}/Pictures/Screenshots</string>
@@ -26,8 +36,9 @@
 	<key>ThrottleInterval</key>
 	<integer>60</integer>
 
-	<key>ProcessType</key>
-	<string>Background</string>
+	<!-- No ProcessType: an earlier `Background` value demoted the whole job, and
+	     with it the osxphotos/Photos launch, to background QoS.  Leave the job at
+	     standard priority and let the script's own timeout guard the slow paths. -->
 
 	<key>StandardOutPath</key>
 	<string>{{ .chezmoi.homeDir }}/.local/state/push-screenshots/launchd.out.log</string>
