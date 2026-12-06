@@ -7,6 +7,7 @@ tap "betterleaks/tap"
 tap "felixkratz/formulae"
 tap "oven-sh/bun"
 tap "pulumi/tap"
+tap "rhettbull/osxphotos"
 
 # Formulae (top-level only)
 brew "aria2"  # Download with resuming and segmented downloading
@@ -154,6 +155,7 @@ cask "opendisplay"  # Second-display utility for iPhone and iPad over USB and Wi
 cask "openvpn-connect"  # Client program for the OpenVPN Access Server
 cask "podman-desktop"  # Browse, manage, inspect containers and images
 cask "popclip"  # Used to access context-specific actions when text is selected
+cask "rex-app"  # Terminal multiplexer with persistent sessions
 cask "sf-symbols"  # Tool that provides consistent, highly configurable symbols for apps
 cask "slack"  # Team communication and collaboration software
 cask "tailscale-app"  # Mesh VPN based on WireGuard
