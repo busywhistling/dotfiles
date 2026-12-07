@@ -128,6 +128,21 @@
         "shortcut": null,
         "alias": null,
         "showInLauncher": false
+      },
+      "about": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "support": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "quit": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
       }
     },
     "enabled": false,
