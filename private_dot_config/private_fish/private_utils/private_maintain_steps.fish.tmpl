@@ -83,10 +83,6 @@ end
 # Return 0 when done, $MAINTAIN_SKIPPED when there was nothing to do, and
 # anything else when the step failed. Only 0 records the timestamp.
 
-function maintain_step_chezmoi_update
-  chezmoi update
-end
-
 function maintain_step_brew
   if not command -q brew
     return $MAINTAIN_SKIPPED
@@ -235,6 +231,15 @@ function maintain_step_restic_backup_to_backblaze
   restic_backup_to_backblaze
 end
 {{ else }}
+function maintain_step_chezmoi_update
+  # This step reaches the server over ssh, without a terminal, so chezmoi
+  # cannot ask its "has changed since chezmoi last wrote it?" question and
+  # dies with "could not open a new TTY" instead. A btop config that btop
+  # itself rewrote is the usual culprit, and the failure then repeats on every
+  # run. On a server the repo is the source of truth, so --force settles it.
+  chezmoi update --force
+end
+
 function maintain_step_apt_upgrade
   if not is_ubuntu
     return $MAINTAIN_SKIPPED
