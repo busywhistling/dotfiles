@@ -34,5 +34,17 @@ not a shell script.
 
 Whenever I speak of "the calendar", I mean the **Fastmail calendar**. Use the
 `fastmail` MCP tools (`list_calendars`, `compose_event`, `search_events`, etc.)
-for all calendar work — never another provider. "Add it to my calendar" means
-the Fastmail calendar.
+for all calendar work — never another provider.
+
+Any request to put something on my calendar — "add to my calendar", "add this to
+my calendar", "schedule it", "put the event in my calendar", "block out" — always
+means **write the event to the Fastmail calendar via the `fastmail` MCP server**.
+Never create an `.ics` file, never use a local or OS calendar (Apple Calendar,
+Calendar.app, `icalBuddy`, `osascript`), never use Google Calendar or any other
+provider. EventKit and local file-based approaches are not acceptable
+substitutes.
+
+Just create the event directly with `create_event`. Do not stage it with
+`compose_event` first — there is usually nothing for me to review, and I'll ask
+for changes if I want any. Same for edits: use `update_event` directly rather
+than staging them for confirmation.
