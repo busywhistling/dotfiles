@@ -135,7 +135,6 @@ cask "blender"  # 3D creation suite
 cask "brave-origin"  # Privacy-focused web browser
 cask "busycal"  # Calendar software focusing on flexibility and reliability
 cask "discord"  # Voice and text chat software
-cask "fluidvoice"  # Offline voice-to-text dictation app with AI enhancement
 cask "font-fira-code"  # Monospaced coding typeface with ligatures for programming operators
 cask "font-hack-nerd-font"  # Hack patched with Nerd Fonts developer icons
 cask "font-iosevka"  # Narrow monospaced coding typeface with configurable character shapes
