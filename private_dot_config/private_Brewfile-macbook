@@ -7,7 +7,6 @@ tap "betterleaks/tap"
 tap "felixkratz/formulae"
 tap "oven-sh/bun"
 tap "pulumi/tap"
-tap "rhettbull/osxphotos"
 
 # Formulae (top-level only)
 brew "aria2"  # Download with resuming and segmented downloading
@@ -128,13 +127,13 @@ cask "android-platform-tools"  # Android SDK component
 cask "android-studio"  # Tools for building Android applications
 cask "androidtool"  # App for recording the screen and installing apps in iOS and Android
 cask "anomalyco/tap/hex"  # Local voice dictation
-cask "balenaetcher"  # Tool to flash OS images to SD cards & USB drives
 cask "beeper"  # Universal chat app powered by Matrix
 cask "betterleaks/tap/betterleaks"  # Secrets scanner built on the legacy of gitleaks
 cask "blender"  # 3D creation suite
 cask "brave-origin"  # Privacy-focused web browser
 cask "busycal"  # Calendar software focusing on flexibility and reliability
 cask "discord"  # Voice and text chat software
+cask "etcher"  # Tool to flash OS images to SD cards & USB drives
 cask "font-fira-code"  # Monospaced coding typeface with ligatures for programming operators
 cask "font-hack-nerd-font"  # Hack patched with Nerd Fonts developer icons
 cask "font-iosevka"  # Narrow monospaced coding typeface with configurable character shapes
