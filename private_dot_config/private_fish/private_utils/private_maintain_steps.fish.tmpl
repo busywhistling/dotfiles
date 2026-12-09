@@ -272,10 +272,28 @@ function maintain_step_podman_maintain
   podman system prune --build -f
   podman system prune --external -f
 
-  # `--force` keeps this unattended. `system prune --all` would also delete the
-  # `:previous` rollback tags, so remove the remaining unused images ourselves
-  # and skip them. Retry in case a prune races the restart above.
-  set -l kept_tags localhost/hometube-server:previous localhost/hometube-client:previous
+  # `system prune --all` would also delete the `:previous` rollback tags, so
+  # remove the remaining unused images ourselves and skip them. Retry in case
+  # a prune races the restart above.
+  #
+  # Never use `rmi --force` here. `podman ps` can answer with an empty list
+  # while containers are running, and `--force` would then delete their
+  # images. For an image built locally that is unrecoverable, because there is
+  # no registry to pull it from again. Without `--force` podman itself refuses
+  # to remove an image a container still references ("image is in use by a
+  # container"), so treat that refusal as a skip, not a failure.
+  #
+  # Protect as well every image an installed quadlet names and every
+  # `:previous` rollback tag of a locally built image: neither can be pulled
+  # back, so pruning one leaves its unit unable to start on the next boot.
+  set -l kept_tags
+  for ref in (podman images --format '{{"{{"}}.Repository{{"}}"}}:{{"{{"}}.Tag{{"}}"}}' 2>/dev/null)
+    string match -q 'localhost/*:previous' -- $ref; and set -a kept_tags $ref
+  end
+  set -l quadlet_images
+  for unit in ~/.config/containers/systemd/*.container
+    set -a quadlet_images (string match -rg '^Image=(\S+)' < $unit)
+  end
   set -l cleaned 0
   for attempt in 1 2 3
     set -l failed 0
@@ -283,15 +301,15 @@ function maintain_step_podman_maintain
     podman system prune --volumes --force
     or set failed 1
 
-    set -l protected (podman image inspect --format '{{"{{"}}.Id{{"}}"}}' $kept_tags 2>/dev/null | string replace -r '^sha256:' '')
-    set -l in_use (podman ps -a --no-trunc --format '{{"{{"}}.ImageID{{"}}"}}' 2>/dev/null | string replace -r '^sha256:' '')
+    set -l protected
+    for ref in $kept_tags $quadlet_images
+      set -l id (podman image inspect --format '{{"{{"}}.Id{{"}}"}}' $ref 2>/dev/null | string replace -r '^sha256:' '')
+      test -n "$id"; and set -a protected $id
+    end
     for id in (podman images --no-trunc --format '{{"{{"}}.ID{{"}}"}}' 2>/dev/null | sort -u)
       set -l image (string replace -r '^sha256:' '' -- $id)
-      if contains -- $image $protected $in_use
-        continue
-      end
-      podman rmi --force $image
-      or set failed 1
+      contains -- $image $protected; and continue
+      podman rmi $image 2>/dev/null
     end
 
     if test $failed -eq 0
@@ -303,8 +321,8 @@ function maintain_step_podman_maintain
   end
 
   # Orphaned layers are invisible to `system df` and `image prune`.
-  # Report only: `check --repair` would delete in-use images (the
-  # opentodo /etc mtime warnings are benign).
+  # Report only: `check --repair` would delete in-use images (the benign
+  # `/etc` mtime warnings on some images are not damage).
   set -l orphaned_layers (podman system check 2>&1 | grep -c 'not referenced by any images or containers')
   if test $orphaned_layers -gt 0
     printf 'warning: %s orphaned podman layers — inspect with podman system check\n' $orphaned_layers
