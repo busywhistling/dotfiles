@@ -42,7 +42,17 @@
       "fastmail": {
         "type": "remote",
         "url": "https://api.fastmail.com/mcp"
-      }
+      }{{ if hasKey . "hevy" }},
+      "hevy": {
+        "type": "local",
+        "command": [
+          "{{ .hevy.bunx }}",
+          "hevy-mcp@6.2.6"
+        ],
+        "environment": {
+          "HEVY_API_KEY": "{file:{{ .hevy.keyFile }}}"
+        }
+      }{{ end }}
     }
   }
 {{- if eq .chezmoi.hostname "hetzner" }}

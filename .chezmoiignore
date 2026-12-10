@@ -62,6 +62,7 @@ Pictures
 .config/chezmoi
 .config/configstore
 .config/containers
+.config/fish/env.d
 .config/fish/fish_variables
 .config/fish/fishd.tmp.*
 .config/karabiner/automatic_backups
