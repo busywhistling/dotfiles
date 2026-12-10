@@ -95,6 +95,7 @@ brew "rust"  # Safe, concurrent, practical language
 brew "rustup"  # Rust toolchain installer
 brew "scrcpy"  # Display and control your Android device
 brew "sd"  # Intuitive find & replace CLI
+brew "sevenzip"  # 7-Zip is a file archiver with a high compression ratio
 brew "socat"  # SOcket CAT: netcat on steroids
 brew "stockfish"  # Strong open-source chess engine
 brew "swiftformat"  # Formatting tool for reformatting Swift code
