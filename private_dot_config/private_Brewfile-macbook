@@ -140,6 +140,7 @@ cask "font-hack-nerd-font"  # Hack patched with Nerd Fonts developer icons
 cask "font-iosevka"  # Narrow monospaced coding typeface with configurable character shapes
 cask "font-sf-mono"  # Monospaced San Francisco typeface for code and terminals
 cask "font-sf-pro"  # San Francisco system typeface for Apple platforms
+cask "gcloud-cli"  # Set of tools to manage resources and applications hosted on Google Cloud
 cask "ghostty"  # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "harper-desktop"  # Grammar checker for developers
 cask "iina"  # Free and open-source media player
