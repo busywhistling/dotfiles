@@ -1,6 +1,7 @@
 # relative to the $HOME directory
 
 README.md  # to keep it in repo without applying it
+AGENTS.md  # agent instructions, not dotfiles
 LICENSE    # repository metadata, not dotfiles
 .gitignore # repository metadata, not dotfiles
 .githooks  # repository metadata, not dotfiles
