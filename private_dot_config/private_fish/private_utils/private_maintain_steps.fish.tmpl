@@ -25,6 +25,7 @@ function maintain_steps
     sync_repos'|'21600 \
     mole'|'2629800'|'tty \
     hetzner_maintain'|'21600'|'stream \
+    hermes_webapp'|'21600'|'stream \
     hetzner_brewfile'|'21600 \
     dietpi_maintain'|'86400'|'stream \
     hometube_backup'|'0 \
@@ -173,6 +174,71 @@ function maintain_step_hetzner_maintain
   test $reboot -eq 1; and printf 'hetzner: reboot recommended (kernel/firmware update pending)\n'
 
   return $code
+end
+
+function maintain_step_hermes_webapp
+  # The gateway serves a prebuilt Webapp bundle from ~/.hermes/webapp-dist
+  # (HERMES_WEBAPP_DIST) and never rebuilds it. The 4 GB VPS has no swap and
+  # dies in the Vite build, so the bundle is built here and rsynced over.
+  # `hermes update` on the server does not touch it: this step follows
+  # hetzner_maintain, which runs that update, and rebuilds when the commit
+  # changed or the bundle went missing.
+  set -l repo ~/Development/hermes-agent
+  set -l stamp ~/.cache/hermes-webapp/commit
+  set -l ssh_opts -o ConnectTimeout=5 -o BatchMode=yes
+
+  set -l state (ssh $ssh_opts hetzner 'git -C ~/.hermes/hermes-agent rev-parse HEAD; test -f ~/.hermes/webapp-dist/index.html; and echo present; or echo missing' 2>/dev/null)
+  set -l commit $state[1]
+  if test -z "$commit"
+    printf 'hetzner unreachable; skipping the Webapp build\n'
+    return $MAINTAIN_SKIPPED
+  end
+  if test "$state[2]" = present; and test -f $stamp; and test (string trim < $stamp) = $commit
+    return $MAINTAIN_SKIPPED
+  end
+
+  printf 'Building the Webapp for hermes %s\n' $commit
+  if not test -d $repo/.git
+    git clone --filter=blob:none https://github.com/NousResearch/hermes-agent.git $repo
+    or return 1
+  end
+  git -C $repo fetch -q --filter=blob:none origin
+  or return 1
+  git -C $repo checkout -q $commit
+  or return 1
+
+  # The checkout pins one pnpm in pm/lock.json and the build refuses any
+  # other. npm's global pnpm is a shebang-less launcher that macOS will not
+  # exec, so install the pinned version into a private prefix and hand the
+  # build a real executable on PATH.
+  set -l pin (python3 -c "import json; print(json.load(open('$repo/pm/lock.json'))['packages']['pnpm']['version'])" 2>/dev/null)
+  test -n "$pin"; or return 1
+  set -l prefix ~/.cache/hermes-webapp/pnpm
+  set -l have (python3 -c "import json; print(json.load(open('$prefix/node_modules/pnpm/package.json'))['version'])" 2>/dev/null)
+  if test "$have" != "$pin"
+    printf 'Installing pnpm %s\n' $pin
+    npm install -q --prefix $prefix --no-audit --no-fund pnpm@$pin
+    or return 1
+  end
+  set -l bin ~/.cache/hermes-webapp/bin
+  mkdir -p $bin
+  printf '#!/bin/sh\nexec node %s/node_modules/pnpm/bin/pnpm.mjs "$@"\n' $prefix > $bin/pnpm
+  chmod +x $bin/pnpm
+
+  set -l here $PWD
+  cd $repo
+  or return 1
+  env PATH="$bin:$PATH" node apps/desktop/scripts/build-webapp.mjs
+  set -l code $status
+  cd $here
+  test $code -eq 0; or return 1
+
+  printf 'Syncing the bundle to hetzner\n'
+  rsync -az --delete $repo/apps/desktop/dist-webapp/ hetzner:.hermes/webapp-dist/
+  or return 1
+
+  mkdir -p (dirname $stamp)
+  printf '%s\n' $commit > $stamp
 end
 
 function maintain_step_hetzner_brewfile
