@@ -55,6 +55,11 @@
         "alias": null,
         "showInLauncher": false
       },
+      "com.apple.appleseed.FeedbackAssistant": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
       "com.apple.backup.launcher": {
         "shortcut": null,
         "alias": null,
@@ -74,6 +79,11 @@
   "systemActions": {
     "enabled": true,
     "actions": {
+      "sleep-displays": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
       "toggle-mute": {
         "shortcut": null,
         "alias": null,
