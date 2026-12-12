@@ -56,7 +56,7 @@ for entry in (git ls-files)
   end
 
   # Files excluded from $HOME in .chezmoiignore, not installed by chezmoi.
-  if contains -- $entry README.md LICENSE taplo.toml
+  if contains -- $entry README.md LICENSE taplo.toml AGENTS.md
     continue
   end
 
