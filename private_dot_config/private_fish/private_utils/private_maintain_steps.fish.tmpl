@@ -22,7 +22,7 @@ function maintain_steps
     update_neovim_plugins'|'21600 \
     sync_repos'|'21600 \
     mole'|'2629800'|'tty \
-    hermes_webapp'|'21600'|'stream \
+    hermes_webapp'|'0'|'stream \
     hetzner_maintain'|'21600'|'stream \
     hetzner_brewfile'|'21600 \
     dietpi_maintain'|'86400'|'stream \
@@ -173,14 +173,6 @@ function maintain_step_hetzner_maintain
 end
 
 function maintain_step_hermes_webapp
-  # dies in the Vite build, so the bundle is built here and rsynced over.
-  #
-  # install and builds THAT, so the bundle is already in place by the time the
-  # update restarts the gateway. Building after the update left the new backend
-  # serving the old bundle for a minute.
-  #
-  # The build keeps a throwaway checkout under the cache directory; only the
-  # bundle that is copied over stays behind.
   set -l staging ~/.cache/hermes-remotebuild
   set -l src $staging/src
   set -l dist $staging/dist
