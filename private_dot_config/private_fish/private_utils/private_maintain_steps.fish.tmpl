@@ -22,8 +22,8 @@ function maintain_steps
     update_neovim_plugins'|'21600 \
     sync_repos'|'21600 \
     mole'|'2629800'|'tty \
-    hetzner_maintain'|'21600'|'stream \
     hermes_webapp'|'21600'|'stream \
+    hetzner_maintain'|'21600'|'stream \
     hetzner_brewfile'|'21600 \
     dietpi_maintain'|'86400'|'stream \
     hometube_backup'|'0 \
@@ -174,7 +174,10 @@ end
 
 function maintain_step_hermes_webapp
   # dies in the Vite build, so the bundle is built here and rsynced over.
-  # changed or the bundle went missing.
+  #
+  # install and builds THAT, so the bundle is already in place by the time the
+  # update restarts the gateway. Building after the update left the new backend
+  # serving the old bundle for a minute.
   #
   # The checkout lives in the cache, not ~/Development: it is a build worker
   # for this bundle, never a working clone, and the step clones it again if the
@@ -184,11 +187,19 @@ function maintain_step_hermes_webapp
   set -l ssh_opts -o ConnectTimeout=5 -o BatchMode=yes
 
   set -l state (ssh $ssh_opts hetzner 'git -C ~/.hermes/hermes-agent rev-parse HEAD; test -f ~/.hermes/webapp-dist/index.html; and echo present; or echo missing' 2>/dev/null)
-  set -l commit $state[1]
-  if test -z "$commit"
+  set -l running $state[1]
+  if test -z "$running"
     printf 'hetzner unreachable; skipping the Webapp build\n'
     return $MAINTAIN_SKIPPED
   end
+
+  # in parentheses. A held or up-to-date checkout prints no such line, so the
+  # build falls back to the commit the gateway is already running. The env var
+  # also keeps a pending update tail from rebuilding the Webapp here.
+  set -l check (ssh $ssh_opts hetzner 'env HERMES_WEBAPP_DIST=$HOME/.hermes/webapp-dist hermes update --check 2>&1' 2>/dev/null)
+  set -l commit (string match -r -g 'Selected release available: .* \(([0-9a-f]{7,40})\)' -- $check)[-1]
+  test -n "$commit"; or set commit $running
+
   if test "$state[2]" = present; and test -f $stamp; and test (string trim < $stamp) = $commit
     return $MAINTAIN_SKIPPED
   end
