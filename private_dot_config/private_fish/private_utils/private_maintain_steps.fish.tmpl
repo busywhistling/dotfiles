@@ -21,6 +21,7 @@ function maintain_steps
     brew'|'21600'|'stream \
     update_neovim_plugins'|'21600 \
     sync_repos'|'21600 \
+    instagram'|'86400'|'stream \
     mole'|'2629800'|'tty \
     hermes_webapp'|'0'|'stream \
     hetzner_maintain'|'21600'|'stream \
@@ -288,6 +289,35 @@ function maintain_step_hometube_backup
     printf 'warning: hometube backup failed\n'
     return 1
   end
+end
+
+function maintain_step_instagram
+  for tool in just bun op
+    if not command -q $tool
+      printf '%s is not installed\n' $tool
+      return 1
+    end
+  end
+
+  set -l repo ~/Development/2_dev/vps/hometube
+  if not test -d $repo
+    printf 'the hometube checkout is missing\n'
+    return $MAINTAIN_SKIPPED
+  end
+
+  set -l token (hometube_api_token)
+  if test -z "$token"
+    return 1
+  end
+
+  set -l here (pwd)
+  cd $repo
+  or return 1
+  set -lx HOMETUBE_API_TOKEN $token
+  just instagram
+  set -l code $status
+  cd $here
+  return $code
 end
 
 function maintain_step_dotfiles_commit
