@@ -186,12 +186,12 @@ function maintain_step_hermes_webapp
     return $MAINTAIN_SKIPPED
   end
 
-  # in parentheses. A held or up-to-date checkout prints no such line, so the
-  # build falls back to the commit the gateway is already running. The env var
-  # also keeps a pending update tail from rebuilding the Webapp here.
-  set -l check (ssh $ssh_opts hetzner 'env HERMES_WEBAPP_DIST=$HOME/.hermes/webapp-dist hermes update --check 2>&1' 2>/dev/null)
-  set -l commit (string match -r -g 'Selected release available: .* \(([0-9a-f]{7,40})\)' -- $check)[-1]
-  test -n "$commit"; or set commit $running
+  set -l commit $running
+  if maintain_due ~/.cache/maintain hetzner_maintain 21600
+    set -l check (ssh $ssh_opts hetzner 'env HERMES_WEBAPP_DIST=$HOME/.hermes/webapp-dist hermes update --check 2>&1' 2>/dev/null)
+    set -l target (string match -r -g 'Selected release available: .* \(([0-9a-f]{7,40})\)' -- $check)[-1]
+    test -n "$target"; and set commit $target
+  end
 
   if test "$state[2]" = present; and test -f $stamp; and test (string trim < $stamp) = $commit
     return $MAINTAIN_SKIPPED
