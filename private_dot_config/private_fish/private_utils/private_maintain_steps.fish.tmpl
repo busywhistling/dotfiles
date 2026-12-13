@@ -179,10 +179,11 @@ function maintain_step_hermes_webapp
   # update restarts the gateway. Building after the update left the new backend
   # serving the old bundle for a minute.
   #
-  # The checkout lives in the cache, not ~/Development: it is a build worker
-  # for this bundle, never a working clone, and the step clones it again if the
-  # cache is cleared.
-  set -l repo ~/.cache/hermes-remotebuild
+  # The build keeps a throwaway checkout under the cache directory; only the
+  # bundle that is copied over stays behind.
+  set -l staging ~/.cache/hermes-remotebuild
+  set -l src $staging/src
+  set -l dist $staging/dist
   set -l stamp ~/.cache/hermes-webapp/commit
   set -l ssh_opts -o ConnectTimeout=5 -o BatchMode=yes
 
@@ -205,20 +206,45 @@ function maintain_step_hermes_webapp
   end
 
   printf 'Building the Webapp for hermes %s\n' $commit
-  if not test -d $repo/.git
-    git clone --filter=blob:none https://github.com/NousResearch/hermes-agent.git $repo
-    or return 1
+  if not maintain_build_webapp $src $commit
+    command rm -rf $src
+    return 1
   end
-  git -C $repo fetch -q --filter=blob:none origin
+
+  command rm -rf $dist
+  mkdir -p $dist
+  if not rsync -a $src/apps/desktop/dist-webapp/ $dist/
+    command rm -rf $src
+    return 1
+  end
+  command rm -rf $src
+
+  printf 'Syncing the bundle to hetzner\n'
+  rsync -az --delete $dist/ hetzner:.hermes/webapp-dist/
   or return 1
-  git -C $repo checkout -q $commit
+
+  mkdir -p (dirname $stamp)
+  printf '%s\n' $commit > $stamp
+end
+
+# Clone one commit into $src and build its Webapp there. The checkout is
+# throwaway: everything the build needs is inside it, so the caller can delete
+# it once the bundle has been copied out.
+function maintain_build_webapp -a src commit
+  command rm -rf $src
+  mkdir -p $src
+  git clone --filter=blob:none https://github.com/NousResearch/hermes-agent.git $src
+  or return 1
+  git -C $src fetch -q --filter=blob:none origin
+  or return 1
+  git -C $src checkout -q $commit
   or return 1
 
   # The checkout pins one pnpm in pm/lock.json and the build refuses any
   # other. npm's global pnpm is a shebang-less launcher that macOS will not
   # exec, so install the pinned version into a private prefix and hand the
   # build a real executable on PATH.
-  set -l pin (python3 -c "import json; print(json.load(open('$repo/pm/lock.json'))['packages']['pnpm']['version'])" 2>/dev/null)
+  set -l pin (python3 -c "import json; print(json.load(open('$src/pm/lock.json'))['packages']['pnpm']['version'])" 2>/dev/null)
   test -n "$pin"; or return 1
   set -l prefix ~/.cache/hermes-webapp/pnpm
   set -l have (python3 -c "import json; print(json.load(open('$prefix/node_modules/pnpm/package.json'))['version'])" 2>/dev/null)
@@ -233,19 +259,12 @@ function maintain_step_hermes_webapp
   chmod +x $bin/pnpm
 
   set -l here $PWD
-  cd $repo
+  cd $src
   or return 1
   env PATH="$bin:$PATH" node apps/desktop/scripts/build-webapp.mjs
   set -l code $status
   cd $here
-  test $code -eq 0; or return 1
-
-  printf 'Syncing the bundle to hetzner\n'
-  rsync -az --delete $repo/apps/desktop/dist-webapp/ hetzner:.hermes/webapp-dist/
-  or return 1
-
-  mkdir -p (dirname $stamp)
-  printf '%s\n' $commit > $stamp
+  return $code
 end
 
 function maintain_step_hetzner_brewfile
