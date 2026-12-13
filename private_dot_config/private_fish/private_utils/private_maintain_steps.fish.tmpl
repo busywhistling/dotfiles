@@ -395,11 +395,7 @@ function maintain_step_hermes_update
   if not command -q hermes
     return $MAINTAIN_SKIPPED
   end
-  # and block-buffers on a pipe: an ssh caller would see nothing until the
-  # buffer filled. A pty makes it line-buffer, and `script` gives one to this
-  # child only, so the rest of the run stays without a terminal (apt and dpkg
-  # keep their non-interactive defaults).
-  env TERM=dumb script -qec 'hermes update --yes' /dev/null
+  env TERM=dumb HERMES_WEBAPP_DIST=$HOME/.hermes/webapp-dist script -qec 'hermes update --yes' /dev/null
 end
 {{ end }}
 
