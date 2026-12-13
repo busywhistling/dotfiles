@@ -175,7 +175,11 @@ end
 function maintain_step_hermes_webapp
   # dies in the Vite build, so the bundle is built here and rsynced over.
   # changed or the bundle went missing.
-  set -l repo ~/Development/hermes-agent
+  #
+  # The checkout lives in the cache, not ~/Development: it is a build worker
+  # for this bundle, never a working clone, and the step clones it again if the
+  # cache is cleared.
+  set -l repo ~/.cache/hermes-remotebuild
   set -l stamp ~/.cache/hermes-webapp/commit
   set -l ssh_opts -o ConnectTimeout=5 -o BatchMode=yes
 
