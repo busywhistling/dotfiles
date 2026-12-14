@@ -6,4 +6,3 @@ fund=false
 ignore-scripts=true
 rebuild-bundle=false
 save-exact=true
-{{ if hasKey . "external" }}{{ if .external.npmRegistry }}{{ .external.npmScope }}:registry=https://{{ .external.npmRegistry }}{{ end }}{{ end }}
