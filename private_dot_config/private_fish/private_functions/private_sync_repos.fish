@@ -1,20 +1,20 @@
 function sync_repos
   set path (pwd)
+  set root $HOME/Development
 
-  printf "\nMaintaining 2_dev\n"
-  cd "$HOME/Development/2_dev"
+  cd $root
+  printf "\nMaintaining Development\n"
   hub sync --color
 
-  cd $HOME/Development
-  printf "\nSyncing downloaded repos\n"
-  for repo in (ls)
-    cd $repo
+  printf "\nSyncing submodules\n"
+  for repo in (git submodule foreach --quiet 'echo $sm_path')
+    pushd $root/$repo >/dev/null
     printf "\nMaintaining $repo\n"
     hub sync --color
-    cd ..
+    popd >/dev/null
   end
 
   cd $path
 
-  ls ~/Development/ > ~/Documents/gitclones.md
+  ls $root/ > ~/Documents/gitclones.md
 end

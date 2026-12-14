@@ -300,7 +300,7 @@ function maintain_step_instagram
     end
   end
 
-  set -l repo ~/Development/2_dev/vps/hometube
+  set -l repo ~/Development/vps/hometube
   if not test -d $repo
     printf 'the hometube checkout is missing\n'
     return $MAINTAIN_SKIPPED
@@ -329,7 +329,7 @@ function maintain_step_twitter
     end
   end
 
-  set -l repo ~/Development/2_dev/vps/hometube
+  set -l repo ~/Development/vps/hometube
   if not test -d $repo
     printf 'the hometube checkout is missing\n'
     return $MAINTAIN_SKIPPED
