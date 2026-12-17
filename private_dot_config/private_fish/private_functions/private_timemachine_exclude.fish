@@ -1,7 +1,5 @@
 function timemachine_exclude
   echo "Ignoring directories from time machine backup"
-  # Exclude the dependency and build directories inside these roots one by one,
-  # never the roots themselves, so Time Machine still keeps the source trees.
   set -l roots ~/Documents ~/Development
   fd "^\.yarn\$" $roots \
     --unrestricted --type d --prune -E node_modules \
@@ -48,4 +46,40 @@ function timemachine_exclude
   sudo tmutil addexclusion -p $HOME/.thumbnails
   sudo tmutil addexclusion -p $HOME/.Trash
   sudo tmutil addexclusion -p $HOME/Library/Application\ Support/com.apple.container
+
+  set -l cache_paths \
+    $HOME/Library/pnpm/store \
+    $HOME/Library/pnpm/nodejs \
+    $HOME/.bun/install/cache \
+    $HOME/.gradle/caches \
+    $HOME/.gradle/jdks \
+    $HOME/.gradle/wrapper \
+    $HOME/Library/Developer/Xcode/iOS\ DeviceSupport \
+    $HOME/Library/Application\ Support/Caches \
+    $HOME/Library/Group\ Containers/243LU875E5.groups.com.apple.podcasts/Library/Cache
+  set -l existing_caches
+  for path in $cache_paths
+    test -e $path; and set -a existing_caches $path
+  end
+  if set -q existing_caches[1]
+    sudo tmutil addexclusion -p $existing_caches
+  end
+
+  set -l app_cache_roots \
+    "$HOME/Library/Application Support/Slack" \
+    "$HOME/Library/Application Support/BeeperTexts" \
+    "$HOME/Library/Application Support/BraveSoftware" \
+    "$HOME/Library/Application Support/ai.opencode.desktop" \
+    "$HOME/Library/Application Support/obsidian" \
+    "$HOME/Library/Application Support/Wispr Flow"
+  set -l existing_roots
+  for root in $app_cache_roots
+    test -d $root; and set -a existing_roots $root
+  end
+  if set -q existing_roots[1]
+    set -l app_caches (fd '^(Cache|cache|Caches|Code Cache|GPUCache|GPUPersistentCache|GraphiteDawnCache|DawnGraphiteCache|DawnWebGPUCache|DawnCache|ShaderCache|GrShaderCache|Service Worker|CacheStorage|extensions_crx_cache|component_crx_cache|Shared Dictionary|VideoDecodeStats|WebrtcVideoStats|transcoded_cache)$' $existing_roots --unrestricted --type d --max-depth 4 --prune)
+    if set -q app_caches[1]
+      sudo tmutil addexclusion -p $app_caches
+    end
+  end
 end
