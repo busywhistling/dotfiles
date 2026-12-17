@@ -3,6 +3,8 @@
 # Edit the template and run `chezmoi apply`; local changes are overwritten.
 
 function restic_backup_to_backblaze
+  set -l failed 0
+
   set -x BUCKET_NAME "{{ .chezmoi.hostname }}-eu"
   
   set -x AWS_ACCESS_KEY_ID (backup_credential primary_username)
@@ -18,6 +20,13 @@ function restic_backup_to_backblaze
     {{ .chezmoi.homeDir }}/.backups \
     {{ .chezmoi.homeDir }}/Pictures \
     --exclude-file={{ .chezmoi.homeDir }}/.config/restic/excludefile
+  set -l code $status
+  if test $code -eq 0
+    restic_forget_prune $BUCKET_NAME 12
+    or set failed 1
+  else
+    set failed 1
+  end
 
   if test -d "{{ .media.libraryDir }}"
     set -x BUCKET_NAME "{{ .media.archiveBucket }}"
@@ -30,5 +39,39 @@ function restic_backup_to_backblaze
     # restic init
 
     caffeinate -i restic backup {{ .media.libraryDir }}
+    set code $status
+    if test $code -eq 0
+      restic_forget_prune $BUCKET_NAME 4
+      or set failed 1
+    else
+      set failed 1
+    end
   end
+
+  return $failed
+end
+
+# Keep the newest `keep_last` snapshots plus the latest per daily, weekly,
+# monthly and yearly bucket; forget and prune at most once a week.
+function restic_forget_prune -a name keep_last
+  set -l interval 604800
+  set -l stamp ~/.cache/restic/forget-$name.timestamp
+  if test -f $stamp
+    set -l last (string trim < $stamp 2>/dev/null)
+    if string match -qr '^\d+$' -- $last; and test (math (date +%s) - $last) -lt $interval
+      return 0
+    end
+  end
+
+  printf '\nForgetting old snapshots in %s\n' $name
+  caffeinate -i restic forget --prune --max-unused 5% \
+    --keep-last $keep_last \
+    --keep-daily 14 \
+    --keep-weekly 8 \
+    --keep-monthly 12 \
+    --keep-yearly 3
+  or return 1
+
+  mkdir -p (dirname $stamp)
+  date +%s > $stamp
 end
