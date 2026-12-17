@@ -24,7 +24,6 @@ function maintain_steps
     instagram'|'86400'|'stream \
     twitter'|'86400'|'stream \
     mole'|'2629800'|'tty \
-    hermes_webapp'|'0'|'stream \
     hetzner_maintain'|'21600'|'stream \
     hetzner_brewfile'|'21600 \
     dietpi_maintain'|'86400'|'stream \
@@ -36,8 +35,7 @@ function maintain_steps
     chezmoi_update'|'0'|'stream \
     apt_upgrade'|'0'|'stream \
     podman_maintain'|'21600 \
-    brew'|'21600'|'stream \
-    hermes_update'|'21600
+    brew'|'21600'|'stream
 {{ end }}
 end
 
@@ -171,93 +169,6 @@ function maintain_step_hetzner_maintain
   ssh -o ConnectTimeout=5 -o BatchMode=yes hetzner 'test "$(ls -1 /lib/modules | sort -V | tail -1)" != "$(uname -r)"'; and set reboot 1
   test $reboot -eq 1; and printf 'hetzner: reboot recommended (kernel/firmware update pending)\n'
 
-  return $code
-end
-
-function maintain_step_hermes_webapp
-  set -l staging ~/.cache/hermes-remotebuild
-  set -l src $staging/src
-  set -l dist $staging/dist
-  set -l stamp ~/.cache/hermes-webapp/commit
-  set -l ssh_opts -o ConnectTimeout=5 -o BatchMode=yes
-
-  set -l state (ssh $ssh_opts hetzner 'git -C ~/.hermes/hermes-agent rev-parse HEAD; test -f ~/.hermes/webapp-dist/index.html; and echo present; or echo missing' 2>/dev/null)
-  set -l running $state[1]
-  if test -z "$running"
-    printf 'hetzner unreachable; skipping the Webapp build\n'
-    return $MAINTAIN_SKIPPED
-  end
-
-  set -l commit $running
-  if maintain_due ~/.cache/maintain hetzner_maintain 21600
-    set -l check (ssh $ssh_opts hetzner 'env HERMES_WEBAPP_DIST=$HOME/.hermes/webapp-dist hermes update --check 2>&1' 2>/dev/null)
-    set -l target (string match -r -g 'Selected release available: .* \(([0-9a-f]{7,40})\)' -- $check)[-1]
-    test -n "$target"; and set commit $target
-  end
-
-  if test "$state[2]" = present; and test -f $stamp; and test (string trim < $stamp) = $commit
-    return $MAINTAIN_SKIPPED
-  end
-
-  printf 'Building the Webapp for hermes %s\n' $commit
-  if not maintain_build_webapp $src $commit
-    command rm -rf $src
-    return 1
-  end
-
-  command rm -rf $dist
-  mkdir -p $dist
-  if not rsync -a $src/apps/desktop/dist-webapp/ $dist/
-    command rm -rf $src
-    return 1
-  end
-  command rm -rf $src
-
-  printf 'Syncing the bundle to hetzner\n'
-  rsync -az --delete $dist/ hetzner:.hermes/webapp-dist/
-  or return 1
-
-  mkdir -p (dirname $stamp)
-  printf '%s\n' $commit > $stamp
-end
-
-# Clone one commit into $src and build its Webapp there. The checkout is
-# throwaway: everything the build needs is inside it, so the caller can delete
-# it once the bundle has been copied out.
-function maintain_build_webapp -a src commit
-  command rm -rf $src
-  mkdir -p $src
-  git clone --filter=blob:none https://github.com/NousResearch/hermes-agent.git $src
-  or return 1
-  git -C $src fetch -q --filter=blob:none origin
-  or return 1
-  git -C $src checkout -q $commit
-  or return 1
-
-  # The checkout pins one pnpm in pm/lock.json and the build refuses any
-  # other. npm's global pnpm is a shebang-less launcher that macOS will not
-  # exec, so install the pinned version into a private prefix and hand the
-  # build a real executable on PATH.
-  set -l pin (python3 -c "import json; print(json.load(open('$src/pm/lock.json'))['packages']['pnpm']['version'])" 2>/dev/null)
-  test -n "$pin"; or return 1
-  set -l prefix ~/.cache/hermes-webapp/pnpm
-  set -l have (python3 -c "import json; print(json.load(open('$prefix/node_modules/pnpm/package.json'))['version'])" 2>/dev/null)
-  if test "$have" != "$pin"
-    printf 'Installing pnpm %s\n' $pin
-    npm install -q --prefix $prefix --no-audit --no-fund pnpm@$pin
-    or return 1
-  end
-  set -l bin ~/.cache/hermes-webapp/bin
-  mkdir -p $bin
-  printf '#!/bin/sh\nexec node %s/node_modules/pnpm/bin/pnpm.mjs "$@"\n' $prefix > $bin/pnpm
-  chmod +x $bin/pnpm
-
-  set -l here $PWD
-  cd $src
-  or return 1
-  env PATH="$bin:$PATH" node apps/desktop/scripts/build-webapp.mjs
-  set -l code $status
-  cd $here
   return $code
 end
 
@@ -477,12 +388,6 @@ function maintain_step_podman_maintain
   return 0
 end
 
-function maintain_step_hermes_update
-  if not command -q hermes
-    return $MAINTAIN_SKIPPED
-  end
-  env TERM=dumb HERMES_WEBAPP_DIST=$HOME/.hermes/webapp-dist script -qec 'hermes update --yes' /dev/null
-end
 {{ end }}
 
 {{ if eq .chezmoi.hostname "macbook" }}
