@@ -50,6 +50,11 @@
       "~/Applications"
     ],
     "apps": {
+      "com.apple.ScreenContinuity": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
       "com.apple.ScriptEditor2": {
         "shortcut": null,
         "alias": null,
