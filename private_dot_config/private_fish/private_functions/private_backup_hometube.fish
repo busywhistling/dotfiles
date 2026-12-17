@@ -23,7 +23,7 @@ function backup_hometube
   end
 
   printf "hometube: snapshotting %s\n" $source_db
-  ssh -o ConnectTimeout=10 -o BatchMode=yes hetzner "rm -rf $remote_dir; and mkdir -p $remote_dir; and sqlite3 $source_db \".backup $remote_db\""
+  ssh -o ConnectTimeout=10 -o BatchMode=yes hetzner "rm -rf $remote_dir; and mkdir -p $remote_dir; and sqlite3 \$HOME/2_dev/vps/hometube/data/hometube.db \".backup \$HOME/.cache/hometube-backup/hometube.db\""
   if test $status -ne 0
     printf "hometube: remote snapshot failed\n" >&2
     return 1
