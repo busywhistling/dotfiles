@@ -3,6 +3,12 @@
 # Edit the template and run `chezmoi apply`; local changes are overwritten.
 
 function sync_media_library
+  set -l token (hometube_api_token)
+  if test -z "$token"
+    return 1
+  end
+  set -lx HOMETUBE_API_TOKEN $token
+
   cd {{ .chezmoi.homeDir }}/Development/yt
   uv sync --upgrade
   uv run yt hometube sync
