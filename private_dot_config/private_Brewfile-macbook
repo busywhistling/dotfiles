@@ -54,6 +54,7 @@ brew "hub"  # Add GitHub support to git on the command-line
 brew "hugo"  # Configurable static site generator
 brew "hyperfine"  # Command-line benchmarking tool
 brew "imagemagick"  # Tools and libraries to manipulate images in select formats
+brew "ios-webkit-debug-proxy"  # DevTools proxy for iOS devices
 brew "isync"  # Synchronize a maildir with an IMAP server
 brew "jadx"  # Dex to Java decompiler
 brew "jpeg"  # Image manipulation library
@@ -148,7 +149,6 @@ cask "iina"  # Free and open-source media player
 cask "karabiner-elements"  # Keyboard customiser
 cask "kitty"  # GPU-based terminal emulator
 cask "llama-app"  # Menu bar app for running local LLMs
-cask "microsoft-teams"  # Meet, chat, call, and collaborate in just one place
 cask "monitorcontrol"  # Tool to control external monitor brightness & volume
 cask "obsidian"  # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "opencode-desktop"  # AI coding agent desktop client
