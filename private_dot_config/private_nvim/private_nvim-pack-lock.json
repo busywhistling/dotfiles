@@ -71,7 +71,7 @@
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "56b638318d46d81cc71976dc88fee8ebeb4a80f0",
+      "rev": "dcd974bfc868509cefdee8260fb2b53f3bbed9ab",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
