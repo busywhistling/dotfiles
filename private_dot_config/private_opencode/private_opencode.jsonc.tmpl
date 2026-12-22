@@ -15,7 +15,8 @@
         "logFile": "{{ .chezmoi.homeDir }}/.local/state/ramble/plugin.log",
         "intervalMs": 5000
       }
-    }
+    },
+    "opencode-mobile-notifications"
 {{- else }}
 {{- if hasKey . "external" }}
 {{- if .external.opencodePlugin }}
