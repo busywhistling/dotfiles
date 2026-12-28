@@ -17,6 +17,7 @@ function restic_backup_to_backblaze
   caffeinate -i restic backup \
     {{ .chezmoi.homeDir }}/Music \
     {{ .chezmoi.homeDir }}/Documents \
+    {{ .chezmoi.homeDir }}/Downloads \
     {{ .chezmoi.homeDir }}/.backups \
     {{ .chezmoi.homeDir }}/Pictures \
     --exclude-file={{ .chezmoi.homeDir }}/.config/restic/excludefile
