@@ -1,3 +1,5 @@
+# this is managed via a chezmoi template
+# do not edit manually, edit the template instead
 [mgr]
   ratio = [0, 1, 3]
   show_hidden = true
@@ -13,6 +15,7 @@
     "{{ .chezmoi.homeDir }}/.backups",
     "{{ .chezmoi.homeDir }}/.blood",
     "{{ .chezmoi.homeDir }}/.aws",
+    "{{ .chezmoi.homeDir }}/.pymobiledevice3",
     "{{ .chezmoi.homeDir }}/.bun",
     "{{ .chezmoi.homeDir }}/.cache",
     "{{ .chezmoi.homeDir }}/.cargo",
