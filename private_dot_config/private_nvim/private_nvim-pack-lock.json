@@ -55,7 +55,7 @@
       "src": "https://github.com/mason-org/mason.nvim"
     },
     "mini.nvim": {
-      "rev": "59207c81fe0f7a64a37f93c7431ede78fe04ebae",
+      "rev": "d5b9f1220858198d38b4d34c985aef086ac3e3c8",
       "src": "https://github.com/echasnovski/mini.nvim"
     },
     "nvim-autopairs": {
@@ -67,11 +67,11 @@
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-tree.lua": {
-      "rev": "12d3a7d657a188177cba6009ce9537401b75c1c6",
+      "rev": "64f3710fe25db43209fe42afd98ba7e5aa078000",
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "f4f7bbdd7ad17ceb77d648b023a3017656d3cbeb",
+      "rev": "a8431a648b04037e054facbc59e6f16d352aebc8",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
