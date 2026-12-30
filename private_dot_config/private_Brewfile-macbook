@@ -158,7 +158,6 @@ cask "podman-desktop"  # Browse, manage, inspect containers and images
 cask "popclip"  # Used to access context-specific actions when text is selected
 cask "rex-app"  # Terminal multiplexer with persistent sessions
 cask "sf-symbols"  # Tool that provides consistent, highly configurable symbols for apps
-cask "slack"  # Team communication and collaboration software
 cask "tailscale-app"  # Mesh VPN based on WireGuard
 cask "telegram-desktop"  # Desktop client for Telegram messenger
 cask "tinycast"  # Application launcher and productivity tool
