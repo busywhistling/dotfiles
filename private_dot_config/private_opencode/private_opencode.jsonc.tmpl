@@ -6,8 +6,7 @@
   "tui": {
     "tips": false
   },
-  "plugins": [
-{{- if eq .chezmoi.hostname "hetzner" }}
+  "plugins": [{{ if eq .chezmoi.hostname "hetzner" }}
     {
       "package": "{{ .chezmoi.homeDir }}/.config/opencode/plugins/ramble",
       "options": {
@@ -17,14 +16,7 @@
       }
     },
     "opencode-mobile-notifications"
-{{- else }}
-{{- if hasKey . "external" }}
-{{- if .external.opencodePlugin }}
-    "{{ .external.opencodePlugin }}"
-{{- end }}
-{{- end }}
-{{- end }}
-  ],
+  {{ end }}],
   "mcp": {
     "servers": {
       "browse": {
