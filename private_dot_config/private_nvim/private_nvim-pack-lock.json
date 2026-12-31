@@ -67,11 +67,11 @@
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-tree.lua": {
-      "rev": "64f3710fe25db43209fe42afd98ba7e5aa078000",
+      "rev": "74803662e2e29662212f9259813db8126e2781db",
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "cd617932b93b88306d0e54dfd74b1b79e94ab17a",
+      "rev": "5cc7f4c105f890c010edd75d70537d2062517b7e",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter"
     },
     "nvim-treesitter-context": {
