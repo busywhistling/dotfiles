@@ -66,6 +66,26 @@
         "alias": null,
         "showInLauncher": false
       },
+      "com.apple.Magnifier": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "com.apple.MigrateAssistant": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "com.apple.MobileSMS": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "com.apple.Music": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
       "com.apple.ScreenContinuity": {
         "shortcut": null,
         "alias": null,
@@ -82,6 +102,11 @@
         "showInLauncher": false
       },
       "com.apple.backup.launcher": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "com.apple.exposelauncher": {
         "shortcut": null,
         "alias": null,
         "showInLauncher": false
@@ -151,6 +176,11 @@
         "showInLauncher": true
       },
       "unhide-all-hidden-apps": {
+        "shortcut": null,
+        "alias": null,
+        "showInLauncher": false
+      },
+      "dismiss-notifications": {
         "shortcut": null,
         "alias": null,
         "showInLauncher": false
